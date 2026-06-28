@@ -43,9 +43,11 @@ var dialogue_line: DialogueLine:
 		if value:
 			dialogue_line = value
 			apply_dialogue_line()
+			GameManager.current_lock_type = GameManager.lock_types.MOVE
+			GameManager.can_interact = false
 		else:
 			# The dialogue has finished so close the balloon
-			GameManager.can_move = true
+			GameManager.current_lock_type = GameManager.lock_types.NONE
 			GameManager.can_interact = true
 			if owner == null:
 				queue_free()
@@ -126,8 +128,6 @@ func start(with_dialogue_resource: DialogueResource = null, title: String = "", 
 	dialogue_line = await dialogue_resource.get_next_dialogue_line(start_from_title, temporary_game_states)
 	show()
 	
-	GameManager.can_move = false
-	GameManager.can_interact = false
 
 
 ## Apply any changes to the balloon given a new [DialogueLine].
@@ -221,7 +221,7 @@ func _on_balloon_gui_input(event: InputEvent) -> void:
 		next(dialogue_line.next_id)
 
 func unhandled_input(text: String) -> void:
-	if text == "jump":
+	if text == "ui_accept":
 		if dialogue_label and dialogue_label.is_typing:
 			pass
 			#dialogue_label.skip_typing()

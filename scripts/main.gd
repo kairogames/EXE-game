@@ -9,7 +9,7 @@ extends Node
 @onready var ui: Control = %UserInterface
 @onready var chat_ui: Control = $UiViewport/SubViewport/UserInterface/MarginContainer/ChatUI
 
-@onready var main_menu: Control = $"UiViewport/SubViewport/UserInterface/MarginContainer/Main Menu"
+#@onready var main_menu: Control = $"UiViewport/SubViewport/UserInterface/MarginContainer/Main Menu"
 @onready var whatsapp_chat_ui: Control = $UiViewport/SubViewport/WhatsAppChatUI
 
 
@@ -70,19 +70,18 @@ func _special_objectives(_name: String) -> void:
 			_change_level(ROOM_BEGINNING)
 			# Put Y as 73 on the final build
 		"stab":
-			GameManager.can_move = false
+			#GameManager.can_move = false
+			_player_lock_state("NONE")
 			await(get_tree().create_timer(11).timeout)
 			_change_level(ROOM_DREAM)
 			wake_up()
 		"pick walkie-talkie":
-			GameManager.can_move = false
 			await get_tree().create_timer(2).timeout
 			GameManager.handle_dialogue.emit(room_one_dialogue, "grab_walkie_talkie")
-			GameManager.can_move = true
 		"grab dvd":
 			GameManager.handle_dialogue.emit(room_one_dialogue, "grab_dvd")
 		"insert dvd":
-			GameManager.can_move = false
+			_player_lock_state("NONE")
 			cinamatics_player.play("play_computer")
 			await get_tree().create_timer(5).timeout
 			GameManager.handle_dialogue.emit(room_one_dialogue, "insert_dvd")
@@ -94,10 +93,9 @@ func _special_objectives(_name: String) -> void:
 			ui.set_chat_mode("on")
 			GameManager.chat_dialogue.emit(2)
 			GameManager.can_toggle_chat = true
-			GameManager.can_move = true
+			_player_lock_state("MOVE")
 			blink_anim.play("blink")
 			GameManager.update_player_count.emit(1)
-			%Player.SPEED = 5
 		"open door":
 			pass
 		"collect wood":
@@ -165,17 +163,17 @@ func _unhandled_input(_event: InputEvent) -> void:
 func _handle_special_area(_name: String) -> void:
 	match _name:
 		"stab", "Stab":
-			GameManager.can_move = false
+			#GameManager.can_move = false
 			GameManager.request_objective_completed.emit("reach the person")
 		"reach telephone line":
 			GameManager.request_objective_completed.emit("reach the telephone line")
 
 func wake_up() -> void:
-	GameManager.can_move = false
+	_player_lock_state("NONE")
 	cinamatics_player.play("wake up")
 	blink_anim.play("blink")
 	await get_tree().create_timer(8).timeout
-	GameManager.can_move= true
+	_player_lock_state("MOVE")
 	GameManager.handle_dialogue.emit(preload("res://dialogue/room#1.dialogue"), "start")
 #endregion
 
@@ -230,3 +228,12 @@ func show_half_news() -> void:
 	$UiViewport/SubViewport/UserInterface/MarginContainer/Newspaper/TextureRect.hide()
 	GameManager.can_move = true
 	GameManager.handle_dialogue.emit(NPC, "confusion")
+
+func _player_lock_state(val: String) -> void:
+	match val:
+		"NONE":
+			GameManager.current_lock_type = GameManager.lock_types.NONE
+		"MOVE":
+			GameManager.current_lock_type = GameManager.lock_types.MOVE
+		"ROTATE":
+			GameManager.current_lock_type = GameManager.lock_types.ROTATE

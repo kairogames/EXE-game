@@ -5,7 +5,7 @@ var FRIEND = preload("res://scenes/friend.tscn")
 
 @onready var objectives: Node = $"../../../../../Objectives"
 @onready var enemy_holder: Node3D = $Enemy_Holder
-@onready var game_enviroment: Node3D = %GameEnviroment
+#@onready var game_enviroment: Node3D = %GameEnviroment
 
 var spawn_enemies_count: int = 0
 var friend_spawned: bool = false
@@ -16,7 +16,7 @@ func _ready() -> void:
 	
 	GameManager.unlock_achievement.connect(unlock_achievement)
 	GameManager.spawn_boss_enemy.connect(spawn_enemies)
-	GameManager.spawn_friend.connect(spawn_friend)
+	#GameManager.spawn_friend.connect(spawn_friend)
 	#spawn_friend()
 	
 	AudioManager.handle_music_pause("wind", false)

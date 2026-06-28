@@ -19,6 +19,9 @@
 [ext_resource type="FontFile" uid="uid://bacn8mekru541" path="res://assets/fonts/Undead Pixel 8.ttf" id="9_jkv2x"]
 [ext_resource type="PackedScene" uid="uid://dc7uu85p2v35i" path="res://scenes/options_menu.tscn" id="10_eb6dy"]
 [ext_resource type="Texture2D" uid="uid://c1l444g6y0xlw" path="res://assets/textures/jumpscare/newspaper/final_newspaper_half.png" id="12_0ld40"]
+[ext_resource type="FontFile" uid="uid://d2t2nfujh0i7g" path="res://assets/fonts/Undead Pixel 11.ttf" id="14_yc10j"]
+[ext_resource type="Script" uid="uid://yyyyijri6tq0" path="res://scripts/jumpscares/jumpscare_handler.gd" id="20_gqmmt"]
+[ext_resource type="Script" uid="uid://xxgiikmgn0wp" path="res://scripts/jumpscares/pete_corpse.gd" id="22_jscy8"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m1l6a"]
 resource_name = "KitchenKnife_MAT"
@@ -1355,7 +1358,6 @@ unique_name_in_owner = true
 [node name="Player" parent="GameViewport/SubViewport/GameEnviroment" unique_id=367521465 instance=ExtResource("2_jyhfs")]
 unique_name_in_owner = true
 transform = Transform3D(-0.9982819, 0, 0.058592025, 0, 1, 0, -0.058592025, 0, -0.9982819, -1.5194426, 0.07901597, -25.9291)
-damage = 5
 
 [node name="Pete" parent="GameViewport/SubViewport/GameEnviroment" unique_id=1254348797 instance=ExtResource("3_a8y0u")]
 transform = Transform3D(-0.8396197, 0.017061524, -0.5429064, 0, 0.99950653, 0.031410757, 0.54317445, 0.026373098, -0.8392054, 1.0301883, 0, -4.5813704)
@@ -1505,6 +1507,7 @@ offset_right = 484.0
 offset_bottom = 145.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_fonts/font = ExtResource("14_yc10j")
 theme_override_font_sizes/font_size = 32
 
 [node name="Label" type="Label" parent="UiViewport/SubViewport/UserInterface/MarginContainer/Notes" unique_id=1146860832]
@@ -1588,8 +1591,7 @@ anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -280.0
-offset_top = 2.0
-offset_bottom = 36.0
+offset_bottom = 34.0
 grow_horizontal = 0
 mouse_filter = 1
 theme = ExtResource("5_tipki")
@@ -1643,10 +1645,8 @@ grow_horizontal = 1
 grow_vertical = 1
 
 [node name="Dialogue" parent="UiViewport/SubViewport/UserInterface" unique_id=1434168376 instance=ExtResource("7_o6xl0")]
-visible = false
 will_block_other_input = false
-next_action = &"jump"
-skip_action = &"jump"
+skip_action = &"ui_accept"
 
 [node name="WhatsAppChatUI" parent="UiViewport/SubViewport" unique_id=725516722 instance=ExtResource("9_dp3eg")]
 visible = false
@@ -1690,5 +1690,21 @@ libraries/ = SubResource("AnimationLibrary_choun")
 
 [node name="Objectives" type="Node" parent="." unique_id=1653358236]
 script = ExtResource("6_tefeu")
+
+[node name="Jumpscares" type="Node" parent="." unique_id=1980604446]
+script = ExtResource("20_gqmmt")
+
+[node name="List" type="Node" parent="Jumpscares" unique_id=1155349124]
+
+[node name="FinalJumpscare" type="Node" parent="Jumpscares/List" unique_id=1765250326]
+
+[node name="PeteCorpse" type="Node" parent="Jumpscares/List" unique_id=261169128]
+script = ExtResource("22_jscy8")
+
+[node name="UpdateTimer" type="Timer" parent="Jumpscares" unique_id=1956235441]
+wait_time = 0.1
+autostart = true
+
+[connection signal="timeout" from="Jumpscares/UpdateTimer" to="Jumpscares" method="_update"]
 
 [editable path="GameViewport/SubViewport/GameEnviroment/Pete"]

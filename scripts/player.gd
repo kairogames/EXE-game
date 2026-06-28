@@ -7,48 +7,44 @@ const GRAVITY: float = -9.8
 const JUMP_VELOCITY: float = 4.5
 const SENSITIVITY: float = 0.004
 
+@export var health: int = 40
+
+# Camera
 @onready var camera_holder: Node3D = $CameraHolder
 @onready var main_camera: Camera3D = $CameraHolder/MainCamera
-@onready var graphics: MeshInstance3D = %Graphics
-@onready var interactor: RayCast3D = $CameraHolder/MainCamera/Interactor
-@onready var flashlight: SpotLight3D = $CameraHolder/MainCamera/flashlight
-@onready var playeranimations: AnimationPlayer = %Graphics/hero/playeranimations
+
+# Checks
 @onready var footsteps_detector: RayCast3D = $FootstepsDetector
 @onready var upper_climb_check: RayCast3D = $CameraHolder/upper_climb_check
 @onready var lower_climb_check: RayCast3D = $CameraHolder/lower_climb_check
+@onready var interactor: RayCast3D = $CameraHolder/MainCamera/Interactor
+
+# Graphics
+@onready var graphics: MeshInstance3D = %Graphics
+@onready var flashlight: SpotLight3D = $CameraHolder/MainCamera/flashlight
+@onready var playeranimations: AnimationPlayer = %Graphics/hero/playeranimations
 @onready var sword: MeshInstance3D = $CameraHolder/Graphics/hero/rig/Skeleton3D/sword/sword
 
+var prev_ground # ground sounds
+var can_use_flashlight: bool = false # flashlight
+var attack_on_cooldown: bool = false # attack
 
-#Jumpscare Entities
-@onready var under_water_scare: Node3D = $"../../VillageHouse6/door_frame/Pete"
-
-@export var health: int = 40
-@export var knockback_force: float = 8.0
-
-
-var prev_ground
-var can_use_flashlight: bool = false
-var attack_on_cooldown: bool = false
-var knockback_velocity := Vector3.ZERO
-
-enum lock_types {NONE, MOVE, ROTATE}
+enum lock_types {NONE, MOVE, ROTATE} # restrictions for player
 var current_lock_type: lock_types = lock_types.NONE
 
 #jumpscarelist
-var pete: bool = false
-var corpse: bool = false
+#var pete: bool = false
+#var corpse: bool = false
 
 func _enter_tree() -> void:
 	GameManager.player = self
 	GameManager.release_ending.connect(enable_flashlight)
 	GameManager.paralize_coords.connect(paralize_coords)
 	GameManager.unlock_sword.connect(_unlock_sword)
-	GameManager.handle_torch.connect(handle_torch)
 
 func _ready() -> void:
 	flashlight.visible = false
 	sword.visible = false
-
 
 func _unhandled_input(event: InputEvent) -> void:
 	_handle_rotation(event)
@@ -147,24 +143,6 @@ func paralize_coords(pos: Vector3, rot: Vector3) -> void:
 	main_camera.global_rotation = rot
 
 # this part is done  by Rush, don't touch without asking...
-
-func handle_torch(state: bool) -> void:
-	flashlight.visible = state
-
-func toggle_torch() -> void:
-	flashlight.visible = !flashlight.visible
-
-func jumpscares() -> void:
-	if GameManager.jumpscare_pete != null and main_camera.is_position_in_frustum(GameManager.jumpscare_pete.global_position):
-		if GameManager.jumpscare_pete.visible == false or pete: return
-		pete = true
-		AudioManager.play_audio_one_shot("jumpscare l", Vector3.ZERO, 15)
-		await get_tree().create_timer(0.4).timeout
-		GameManager.jumpscare_pete.visible = false
-		await get_tree().create_timer(1).timeout
-
-		GameManager.request_objective_completed.emit("seek the underwater house")
-
 
 #endregion
 

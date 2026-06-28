@@ -19,18 +19,18 @@ var should_hide_bg: bool = false
 
 func _enter_tree() -> void:
 	GameManager.update_interact_label.connect(update_interact_label)
-	GameManager.update_objective_label.connect(update_objective_text)
-	GameManager.unlock_achievement.connect(update_achievement_label)
-	GameManager.update_player_count.connect(update_player_count_label)
+	GameManager.update_objective_label.connect(_update_objective_text)
+	GameManager.unlock_achievement.connect(_update_achievement_label)
+	GameManager.update_player_count.connect(_update_player_count_label)
 	GameManager.release_ending.connect(ending)
-	GameManager.diary_note_collected.connect(update_sub_objective)
-	GameManager.activate_sub_objective.connect(activate_sub_objectives)
+	GameManager.diary_note_collected.connect(_update_sub_objective)
+	GameManager.activate_sub_objective.connect(_activate_sub_objectives)
 	GameManager.display_note.connect(display_notes)
 	GameManager.black_bg.connect(black_bg_visibility)
 
 func _ready() -> void:
-	activate_sub_objectives()
-	update_sub_objective()
+	_activate_sub_objectives()
+	_update_sub_objective()
 	#set_chat_mode("off")
 	pass
 
@@ -38,12 +38,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("chat"): toggle_chat_display()
 	
 	if should_hide_note:
-		if Input.is_action_just_pressed("Enter"):
+		if Input.is_action_just_pressed("enter"):
 			notes.hide()
 			if should_hide_bg:
 				$Black_BG.hide()
 				should_hide_bg = false
-			GameManager.can_move = true
+			GameManager.current_lock_type = GameManager.lock_types.NONE
 			GameManager.request_objective_completed.emit("atone")
 			should_hide_note = false
 
@@ -60,35 +60,28 @@ func ending() -> void:
 	update_interact_label("")
 	ending_label = true
 
-func update_player_count_label(count: int) -> void:
+func _update_player_count_label(count: int) -> void:
 	if count <= 0 : player_count_label.hide()
 	else: player_count_label.show()
 	var text = "Players online:  " + str(count)
 	player_count_label.text = text
 
-func update_achievement_label(achievement: String, is_achievement: bool = true) -> void:
-	if GameManager.graveyard_unlocked and achievement == "graveyard": return
-	if not is_instance_valid(achievement_label):
-		return
-	if achievement == "" : achievement_label.hide()
-	else: achievement_label.show()
-	var text
-	if is_achievement:
-		text = "New Zone Unlocked: " + achievement.to_upper()
-		achievement_label.modulate.r = 255
-		achievement_label.modulate.g = 255
-	else:
-		text =  achievement.to_upper()
-		if "DIED" in text:
-			achievement_label.modulate.r = 0
-			achievement_label.modulate.g = 0
+func _update_achievement_label(achievement: String, _is_achievement: bool = true) -> void:
+	var text : String = "New Zone Unlocked: " + achievement.to_upper()
+	achievement_label.show()
 	achievement_label.text = text
 	await get_tree().create_timer(3).timeout
-	GameManager.unlock_achievement.emit("")
+	achievement_label.text = ""
+	achievement_label.hide()
 
-func update_objective_text(text: String) -> void:
+func _hide_achivement_label() -> void:
+	await get_tree().create_timer(3).timeout
+	achievement_label.text = ""
+	achievement_label.hide()
+
+func _update_objective_text(text: String) -> void:
 	stored_objective_label = text
-	update_objective_label()
+	_update_objective_label()
 	#objective_label.text = text
 
 func _physics_process(_delta: float) -> void:
@@ -97,7 +90,7 @@ func _physics_process(_delta: float) -> void:
 		#update_interact_label("Press F to toggle flashlight")
 		await get_tree().create_timer(2).timeout
 
-func update_objective_label() -> void:
+func _update_objective_label() -> void:
 	if stored_objective_label == "" : objective_label.hide()
 	else: objective_label.show()
 	if stored_objective_label != "":
@@ -108,12 +101,12 @@ func toggle_chat_display() -> void:
 		if not msg_box.visible:
 			msg_box.show()
 			chat_history.modulate.a = 1.0
-			GameManager.can_move = false
+			GameManager.current_lock_type = GameManager.lock_types.MOVE
 			Input.set_mouse_mode(Input.MOUSE_MODE_CONFINED)
 		else:
 			msg_box.hide()
 			chat_history.modulate.a = 0.78
-			GameManager.can_move = true
+			GameManager.current_lock_type = GameManager.lock_types.NONE
 			Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
 func set_chat_mode(state: String) -> void:
@@ -129,7 +122,7 @@ func set_chat_mode(state: String) -> void:
 
 #region sub_objectives
 
-func update_sub_objective() -> void:
+func _update_sub_objective() -> void:
 	if GameManager.inventory.get("notes") < 6:
 		sub_objective_label.text = "Sub Objective: Collect Mystery Notes (" + str(GameManager.inventory.get("notes")) + "/6)"
 	elif GameManager.collected_all_notes == false:
@@ -139,7 +132,7 @@ func update_sub_objective() -> void:
 		sub_objective_label.hide()
 		GameManager.collected_all_notes = true
 
-func activate_sub_objectives(state: bool = false) -> void:
+func _activate_sub_objectives(state: bool = false) -> void:
 	if state:
 		sub_objective_label.show()
 	else:
@@ -174,7 +167,7 @@ BUT STILL YOU LIE TO YOURSELF.  YOUR WHOLE LIFE IS A LIE."""
 		print("displayed")
 		should_hide_bg = true
 	notes.show()
-	GameManager.can_move = false
+	GameManager.current_lock_type = GameManager.lock_types.MOVE
 	should_hide_note = true
 
 func black_bg_visibility(state: bool = false) -> void:
