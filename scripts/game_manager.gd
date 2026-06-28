@@ -4,19 +4,23 @@ extends Node
 @warning_ignore("unused_signal") signal start_game
 @warning_ignore("unused_signal") signal end_game
 @warning_ignore("unused_signal") signal release_ending
+
 @warning_ignore("unused_signal") signal update_flashlight_counters
 @warning_ignore("unused_signal") signal paralize_coords (coords: Vector3, rotation: Vector3)
 @warning_ignore("unused_signal") signal unlock_sword
+#Corpse Seen
 @warning_ignore("unused_signal") signal corpse_seen
 #Objectives
 @warning_ignore("unused_signal") signal request_objective_completed (objective_name: String)
 @warning_ignore("unused_signal") signal objective_completed (objective_name: String)
 @warning_ignore("unused_signal") signal objective_collected (objective_name: String)
-@warning_ignore("unused_signal") signal next_objective
-@warning_ignore("unused_signal") signal wood_collected
+#@warning_ignore("unused_signal") signal next_objective
+#@warning_ignore("unused_signal") signal wood_collected
 @warning_ignore("unused_signal") signal update_player_count(count: int)
+# NPC Script
 @warning_ignore("unused_signal") signal update_npc_objective
 
+# Diary Notes
 @warning_ignore("unused_signal") signal diary_note_collected
 @warning_ignore("unused_signal") signal display_note
 @warning_ignore("unused_signal") signal activate_sub_objective(state: bool)
@@ -37,7 +41,7 @@ extends Node
 
 @warning_ignore("unused_signal") signal unlock_achievement (achievement: String)
 @warning_ignore("unused_signal") signal spawn_boss_enemy ()
-@warning_ignore("unused_signal") signal spawn_friend ()
+#@warning_ignore("unused_signal") signal spawn_friend ()
 
 @warning_ignore("unused_signal") signal handle_exit ()
 
@@ -49,7 +53,7 @@ extends Node
 @warning_ignore("unused_signal") signal request_spawn_point()
 @warning_ignore("unused_signal") signal recieve_spawn_point(_position: Vector3, _rotation: Vector3)
 
-@warning_ignore("unused_signal") signal handle_torch(state: bool)
+#@warning_ignore("unused_signal") signal handle_torch(state: bool)
 
 @warning_ignore("unused_signal") signal show_half_news()
 
@@ -57,11 +61,16 @@ extends Node
 
 var can_toggle_chat: bool = false
 var can_toggle_torch: bool = false
-var can_move: bool = true
 var can_jump: bool = false
 var can_interact: bool = true
 var current_objective: String = ""
 var current_objective_clone: String = ""
+
+enum lock_types {NONE, MOVE, ROTATE} # restrictions for player
+var current_lock_type: lock_types = lock_types.NONE:
+	set(value):
+		if player:
+			player.current_lock_type = value
 
 var friend: Node3D
 var player: Node3D
@@ -109,5 +118,5 @@ func _physics_process(_delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("enter"): unhandled_input.emit("enter")
-	if event.is_action_pressed("jump"): unhandled_input.emit("jump")
+	if event.is_action_pressed("ui_accept"): unhandled_input.emit("ui_accept")
 	if event.is_action_pressed("exit"): handle_exit.emit()
